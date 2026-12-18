@@ -5,7 +5,8 @@
   "type": "module",
   "main": "lib/index.js",
   "scripts": {
-    "build": "node scripts/pack-release.mjs"
+    "build": "node scripts/pack-release.mjs",
+    "test": "node --test"
   },
   "exports": {
     ".": {

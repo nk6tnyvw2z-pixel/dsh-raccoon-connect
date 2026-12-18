@@ -8,7 +8,7 @@
 - **账号与积分**：显示头像/昵称、可用积分与积分构成（奖励 / 每日 / 会员 / 充值）；支持「领取登录奖励」和退出登录。
 - **模型目录**：从小浣熊 `/api/web/llm/v2/model_catalog` 拉取可见模型，列出名称与倍率（免费、x0.25 等促销价），可逐项启用/停用或一键全开/全关。
 - **模型选择器集成**：启用后的模型出现在 DSH 模型选择器中，provider 名为 `raccoon` / 显示名 `小浣熊`；同时上报模型能力（100 万上下文、视觉输入、各模型支持的思考档位）。
-- **流式对话与工具调用**：插件在回环地址起一个 OpenAI-compatible shim，把 DSH（pi-ai）的请求转成小浣熊 `/api/web/llm/v2/chat/completions` 协议；支持 SSE 流式输出、`tool_calls` 与 `reasoning_content` 透传，并把 DSH 的思考档位映射为后端 `raccoon_thinking`。
+- **流式对话与工具调用**：插件在回环地址起一个 OpenAI-compatible shim，把 DSH（pi-ai）的请求转成小浣熊 `/api/web/llm/v2/chat/completions` 协议；支持 SSE 流式输出、`tool_calls` 与 `reasoning_content` 透传，并把 DSH 的思考档位映射为后端顶层字段 `raccoon_thinking_level`。
 - **Token 自动刷新**：凭据存入 DSH 凭据库，过期前自动用 `refresh_token` 刷新；刷新失败会提示重新扫码登录。
 - **目录定时刷新**：每 30 分钟刷新一次模型目录与账号信息。
 - **本地安全**：设置卡片路由只接受回环地址（localhost / 127.x / ::1）请求，且写操作需要进程内随机控制键；错误信息会抹掉 token、邮箱等敏感内容。
