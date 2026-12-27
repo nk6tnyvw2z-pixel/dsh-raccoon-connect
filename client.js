@@ -205,8 +205,8 @@ window.__ModuleLoader__.load({
           : (typeof m.rate === "number" ? h("span", { className: "rc-badge" }, `x${m.rate}`) : null))
     }
 
-    function RaccoonCard() {
-      const [open, setOpen] = React.useState(false)
+    function RaccoonCard(props) {
+      const [open, setOpen] = React.useState(!props || props.defaultOpen !== false)
       const [active, setActive] = React.useState("account")
       const [status, setStatus] = React.useState(null)
       const [loadError, setLoadError] = React.useState(null)
@@ -570,69 +570,26 @@ window.__ModuleLoader__.load({
           : null)
     }
 
-    /**
-     * Join the shared 《插件设置》 block with the same rendezvous protocol the
-     * sibling connect plugins use: wait for the host's `settings.section`,
-     * attach to the existing container when one is registered, otherwise
-     * register it (falling back to attaching when a sibling wins the race).
-     */
-    const SHARED_SECTION_SLOT = "settings.section"
-    const SHARED_SECTION_ID = "plugin-settings"
-    const SHARED_SECTION_ORDER = 900
-    const SHARED_ITEM_SLOT = "plugin-settings.item"
-    const SHARED_ITEM_ID = "dsh-raccoon-connect"
-    const SHARED_SECTION_LABEL = "插件设置"
-
-    function PluginSettingsSection(props) {
-      return h("ul", {
-        style: { display: "flex", flexDirection: "column", gap: 6, padding: 0, listStyle: "none" },
-      }, props.renderSlot(SHARED_ITEM_SLOT, {}))
-    }
+    // DSH 0.4 removed the shared plugin-settings child slot. Register our own
+    // settings.section entry directly so 小浣熊 is a standalone settings page.
+    const SETTINGS_SECTION_SLOT = "settings.section"
+    const SECTION_ID = "dsh-raccoon-connect"
+    const SECTION_ORDER = 950
+    const SECTION_LABEL = "小浣熊 Raccoon"
 
     const inject = ["slots"]
 
     function apply(ctx) {
       try {
-        ctx.slots.inject(SHARED_SECTION_SLOT, () => {
-          try {
-            const registerContainer = () => {
-              if (ctx.slots.entries(SHARED_SECTION_SLOT).some((entry) => entry.options?.id === SHARED_SECTION_ID)) return undefined
-              try {
-                return ctx.slots.register({
-                  name: SHARED_SECTION_SLOT,
-                  id: SHARED_SECTION_ID,
-                  order: SHARED_SECTION_ORDER,
-                  label: () => SHARED_SECTION_LABEL,
-                  children: { [SHARED_ITEM_SLOT]: { kind: "list", scope: "root" } },
-                }, PluginSettingsSection)
-              } catch (error) {
-                console.error("[dsh-raccoon-connect] shared plugin-settings block lost the race; attaching to the winner:", error)
-                note("container", error)
-                return undefined
-              }
-            }
-            const disposeItem = ctx.slots.inject(SHARED_ITEM_SLOT, () => ctx.slots.register({
-              name: SHARED_ITEM_SLOT,
-              id: SHARED_ITEM_ID,
-              order: 50,
-            }, () => h(RaccoonCard)))
-            let disposeContainer = registerContainer()
-            const unsubscribe = ctx.slots.subscribe(SHARED_SECTION_SLOT, () => {
-              disposeContainer = registerContainer() ?? disposeContainer
-            })
-            return () => {
-              unsubscribe()
-              disposeItem()
-              disposeContainer?.()
-            }
-          } catch (error) {
-            console.error("[dsh-raccoon-connect] could not register the settings item:", error)
-            note("section-inject", error)
-          }
-        })
+        return ctx.slots.inject(SETTINGS_SECTION_SLOT, () => ctx.slots.register({
+          name: SETTINGS_SECTION_SLOT,
+          id: SECTION_ID,
+          order: SECTION_ORDER,
+          label: () => SECTION_LABEL,
+        }, () => h(RaccoonCard, { defaultOpen: true })))
       } catch (error) {
-        console.error("[dsh-raccoon-connect] could not register the settings card:", error)
-        note("apply", error)
+        console.error("[dsh-raccoon-connect] could not register settings.section:", error)
+        note("section-register", error)
       }
     }
 
